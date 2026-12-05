@@ -6,6 +6,29 @@ All notable Lua2Gui updates are documented here, newest first.
 
 - Future updates will be recorded here before or alongside implementation.
 
+## [2026-12-05] SEO pages and sitemap index
+
+### Added
+- Added unique, crawlable landing pages for the Roblox Lua-to-GUI converter, RBXMX export, UI component library, quick-start guide, and an educational blog article.
+- Added a human-readable HTML sitemap at `/sitemap.html`.
+- Split XML discovery into pages, tools, libraries, and blog sitemaps, coordinated by a root `sitemap.xml` sitemap index.
+- Kept `robots.txt` pointing at the root sitemap index.
+
+### Improved
+- Added unique page titles, meta descriptions, canonical URLs, and internal links to the new SEO pages.
+- Documented the sitemap structure and Search Console submission path in README.
+
+### Files changed
+- Added `tools/lua-to-roblox-gui/index.html`, `tools/rbxmx-export/index.html`, `library/index.html`, `guide/index.html`, `blog/roblox-lua-to-gui-converter/index.html`, `sitemap.html`, `sitemap-pages.xml`, `sitemap-tools.xml`, `sitemap-libraries.xml`, `sitemap-blog.xml`.
+- Updated `sitemap.xml`, `README.md`, and `CHANGELOG.md`.
+
+### Test results
+- Pending GitHub Actions validation and Cloudflare Pages deployment.
+
+### Known issues
+- Search Console must fetch the deployed sitemap index after deployment; submission does not guarantee indexing.
+- New pages may take time to be crawled and indexed.
+
 ## [2026-11-15] Brand icon
 
 ### Added
