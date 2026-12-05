@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to Convert Roblox Lua UI Code to a GUI Model | Lua 2 Gui</title><meta name="description" content="Learn the basic workflow for turning supported Roblox Lua and Luau GUI declarations into an editable RBXMX model using Lua 2 Gui."><meta name="robots" content="index,follow"><link rel="canonical" href="https://lua2gui.pages.dev/blog/roblox-lua-to-gui-converter/"><meta name="theme-color" content="#050705"><style>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif;background:#050705;color:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102016,#050705 55%);min-height:100vh}
+main{max-width:900px;margin:auto;padding:42px 22px 80px}a{color:#32f35c}header{margin-bottom:34px}
+.brand{font-weight:900;font-size:14px;letter-spacing:.14em;color:#37f45e}.brand span{color:#fff}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:20px 0 14px}
+h2{margin-top:32px}p,li{color:#b9c4bb;line-height:1.75}.lead{font-size:1.12rem;max-width:720px}
+.card{border:1px solid #26362a;background:#0c120e;border-radius:18px;padding:20px;margin:14px 0}
+.button{display:inline-block;background:#19e947;color:#001b08;text-decoration:none;padding:12px 17px;border-radius:10px;font-weight:800;margin:8px 8px 0 0}
+small{color:#8d9b90}code{color:#a7ffb7}
+</style></head><body><main><header><a class="brand" href="/"> &lt;/&gt; <span>LUA2GUI</span></a></header>
+<h1>How to Convert Roblox Lua UI Code to a GUI Model</h1><p class="lead">A practical overview of converting supported interface declarations into a Roblox Studio model with Lua 2 Gui.</p>
+<div class="card"><h2>Start with supported GUI declarations</h2><p>Lua 2 Gui is designed for scripts that create interface objects with Roblox Instances and assign supported properties. Direct declarations are easier to analyze than UI generated dynamically at runtime.</p></div>
+<h2>Use the preview as a review step</h2><p>The visual workspace helps inspect recognized objects and their hierarchy. Warnings indicate statements the static converter could not fully interpret. A preview is not proof that every runtime behavior has been recreated.</p>
+<h2>Export and inspect in Roblox Studio</h2><p>Export the RBXMX model and import it into Studio. Check object properties, hierarchy, sizing, and any included source scripts before using the model in a project.</p>
+<h2>Common limitations</h2><p>Loops, callbacks, services, conditional UI generation, and framework-specific syntax may not be represented in the static preview. The original source can be kept separately for manual adaptation.</p>
+<p>Ready to try it? <a href="/">Open Lua 2 Gui</a> or read the <a href="/guide/">quick start guide</a>.</p>
+<p><a href="/">← Back to Lua 2 Gui</a></p><small>Lua 2 Gui · Browser-based Roblox UI tools</small></main></body></html>

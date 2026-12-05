@@ -40,3 +40,18 @@ The preview is a static representation of supported Roblox GUI declarations. It 
 ## Community
 
 Suggestions and support: https://discord.gg/hVEvfsyXZ5
+
+
+## SEO pages and sitemaps
+
+- `sitemap.xml` — sitemap index for all submitted XML sitemaps.
+- `sitemap-pages.xml` — homepage and HTML sitemap directory.
+- `sitemap-tools.xml` — converter, RBXMX export, and quick-start pages.
+- `sitemap-libraries.xml` — UI component library landing page.
+- `sitemap-blog.xml` — original educational article.
+- `sitemap.html` — human-readable page directory (not the XML file submitted to Search Console).
+- `robots.txt` — references the sitemap index.
+
+SEO landing pages live in `tools/`, `library/`, `guide/`, and `blog/`. Each has a unique title, description, canonical URL, and useful page content. Keep the XML sitemaps limited to real, canonical, indexable URLs; anchor fragments and duplicate category maps are intentionally excluded.
+
+Submit `https://lua2gui.pages.dev/sitemap.xml` in Google Search Console. Sitemap submission is a discovery hint and does not guarantee indexing.

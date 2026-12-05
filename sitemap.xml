@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://lua2gui.pages.dev/</loc>
-    <lastmod>2026-11-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://lua2gui.pages.dev/sitemap-pages.xml</loc><lastmod>2026-12-05</lastmod></sitemap>
+  <sitemap><loc>https://lua2gui.pages.dev/sitemap-tools.xml</loc><lastmod>2026-12-05</lastmod></sitemap>
+  <sitemap><loc>https://lua2gui.pages.dev/sitemap-libraries.xml</loc><lastmod>2026-12-05</lastmod></sitemap>
+  <sitemap><loc>https://lua2gui.pages.dev/sitemap-blog.xml</loc><lastmod>2026-12-05</lastmod></sitemap>
+</sitemapindex>
