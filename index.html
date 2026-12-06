@@ -141,17 +141,17 @@
 </section>
 
 <section class="card out" id="exportCenter">
-  <h2><i></i>Export for Roblox Studio</h2>
+  <h2><i></i>Export Roblox model for Studio</h2>
   <div class="row" style="margin-top:0">
     <input class="name" id="fname" value="LuaGui" aria-label="File name" maxlength="40">
-    <label class="runtime-toggle"><input type="checkbox" id="includeRuntime"> Include original source as a LocalScript (auto-run when placed in a runnable location)</label>
+    <label class="runtime-toggle"><input type="checkbox" id="includeRuntime" checked> Preserve original source in a ModuleScript (does not run automatically)</label>
     <button class="btn beige" id="dzip" disabled>Download .zip</button>
-    <button class="btn" id="dtxt" disabled>Download .rbxmx</button>
+    <button class="btn" id="dtxt" disabled>Download Roblox model (.rbxmx)</button>
     <button class="btn" id="dlua" disabled>Download source .lua</button>
-    <button class="btn" id="cp" disabled>Copy XML</button>
+    <button class="btn" id="cp" disabled>Copy model XML</button>
   </div>
   <div id="msg"></div>
-  <textarea id="out" readonly spellcheck="false" style="margin-top:8px" placeholder="Your Roblox model XML will appear here."></textarea>
+  <textarea id="out" readonly spellcheck="false" style="margin-top:8px" placeholder="RBXMX is Roblox's XML-based model format. The generated .rbxmx file can be imported into Roblox Studio."></textarea>
 </section>
 
 <div class="steps" id="guide">
