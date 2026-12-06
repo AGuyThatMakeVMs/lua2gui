@@ -6,6 +6,31 @@ All notable Lua2Gui updates are documented here, newest first.
 
 - Future updates will be recorded here before or alongside implementation.
 
+## [2026-12-06] RBXMX export reliability and source preservation
+
+### Fixed
+- Added the standard UTF-8 XML declaration to generated Roblox model files.
+- Added pre-download validation for XML well-formedness, Roblox model header, object classes, unique referents, and Properties sections.
+- Changed automatic preservation of source code to use a ModuleScript rather than a runnable LocalScript.
+- Changed the no-static-UI fallback to preserve source in a non-running ModuleScript instead of creating a LocalScript that could execute unexpectedly.
+
+### Improved
+- Enabled safe original-source preservation by default, while retaining a user-controlled option to omit it.
+- Clarified in the export interface that RBXMX is Roblox's XML-based model format and that the downloaded file uses the .rbxmx extension.
+- Updated export labels and copy confirmation to distinguish the Roblox model file from its readable XML representation.
+
+### Files changed
+- Updated `assets/js/app.js`, `index.html`, `README.md`, and `CHANGELOG.md`.
+
+### Test results
+- JavaScript syntax and end-to-end Roblox Studio import have not yet been verified in Roblox Studio.
+- Browser-side structural validation now blocks malformed or incomplete model XML before download.
+
+### Known issues
+- The static converter only reconstructs supported Instance creation and property expressions. Dynamic layouts, conditional creation, service-driven behavior, and unsupported Luau expressions still require manual review in Studio.
+- A successful XML structure check does not guarantee every Roblox class/property combination is accepted by Studio.
+
+
 ## [2026-12-05] Crawlability and SEO validation improvements
 
 ### Added
