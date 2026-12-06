@@ -1,7 +1,7 @@
 name: Validate static app
 on:
   push:
-    branches: [main, studio-workspace-redesign, studio-sidebar-watermark]
+    branches: [main, seo-crawlability-improvements, studio-workspace-redesign, studio-sidebar-watermark]
   pull_request:
     branches: [main]
 jobs:
@@ -31,3 +31,89 @@ jobs:
           grep -q 'addLua2GuiWatermark' assets/js/app.js
           grep -q 'flaticon.com/uicons' index.html
           grep -q 'discord.gg/hVEvfsyXZ5' index.html
+      - name: Validate XML sitemaps and robots.txt
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import xml.etree.ElementTree as ET
+
+          ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          index = ET.parse('sitemap.xml').getroot()
+          assert index.tag == '{%s}sitemapindex' % ns['sm'], 'sitemap.xml must be a sitemap index'
+          children = [x.text.strip() for x in index.findall('sm:sitemap/sm:loc', ns)]
+          assert children, 'sitemap index must contain child sitemaps'
+          expected = {
+              'https://lua2gui.pages.dev/sitemap-pages.xml',
+              'https://lua2gui.pages.dev/sitemap-tools.xml',
+              'https://lua2gui.pages.dev/sitemap-libraries.xml',
+              'https://lua2gui.pages.dev/sitemap-blog.xml',
+          }
+          assert set(children) == expected, 'sitemap index child list is incomplete or unexpected'
+          for child in sorted(expected):
+              path = urlparse(child).path.lstrip('/')
+              root = ET.parse(path).getroot()
+              assert root.tag == '{%s}urlset' % ns['sm'], f'{path} must be a URL set'
+              urls = [x.text.strip() for x in root.findall('sm:url/sm:loc', ns)]
+              assert urls, f'{path} must contain at least one URL'
+              for url in urls:
+                  parsed = urlparse(url)
+                  assert parsed.scheme == 'https' and parsed.netloc == 'lua2gui.pages.dev', f'Non-canonical sitemap URL: {url}'
+          robots = Path('robots.txt').read_text(encoding='utf-8')
+          assert 'User-agent: *' in robots and 'Allow: /' in robots
+          assert 'Sitemap: https://lua2gui.pages.dev/sitemap.xml' in robots
+          assert 'Disallow: /' not in robots
+          print('All XML sitemaps and robots.txt are valid.')
+          PY
+      - name: Check indexable page metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+
+          pages = [
+              Path('index.html'),
+              Path('tools/lua-to-roblox-gui/index.html'),
+              Path('tools/rbxmx-export/index.html'),
+              Path('guide/index.html'),
+              Path('library/index.html'),
+              Path('blog/roblox-lua-to-gui-converter/index.html'),
+          ]
+
+          class Metadata(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title = False
+                  self.description = False
+                  self.canonical = False
+                  self.indexable = True
+                  self.h1 = 0
+                  self.in_title = False
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == 'title':
+                      self.in_title = True
+                  if tag == 'h1':
+                      self.h1 += 1
+                  if tag == 'meta' and attrs.get('name', '').lower() == 'description' and attrs.get('content', '').strip():
+                      self.description = True
+                  if tag == 'meta' and attrs.get('name', '').lower() in ('robots', 'googlebot'):
+                      if 'noindex' in attrs.get('content', '').lower():
+                          self.indexable = False
+                  if tag == 'link' and attrs.get('rel', '').lower() == 'canonical' and attrs.get('href', '').startswith('https://lua2gui.pages.dev/'):
+                      self.canonical = True
+              def handle_endtag(self, tag):
+                  if tag == 'title':
+                      self.title = True
+                      self.in_title = False
+
+          for path in pages:
+              parser = Metadata()
+              parser.feed(path.read_text(encoding='utf-8'))
+              assert parser.title, f'{path}: missing title'
+              assert parser.description, f'{path}: missing meta description'
+              assert parser.canonical, f'{path}: missing canonical URL'
+              assert parser.indexable, f'{path}: noindex directive found'
+              assert parser.h1 == 1, f'{path}: expected exactly one H1, found {parser.h1}'
+          print('All landing pages have title, description, canonical URL, one H1, and no noindex directive.')
+          PY
