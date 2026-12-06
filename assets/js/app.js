@@ -189,29 +189,15 @@ function build(src){
     const p=n.pref&&vars[n.pref];if(p&&p!==n)p.kids.push(n);else roots.push(n);
   }
   if(!roots.length&&src.trim()){
-    const script={cls:'LocalScript',vn:'MainLocalScript',props:{Name:{t:'s',v:'MainLocalScript'},Source:{t:'p',v:src}},kids:[]};
+    const script={cls:'ModuleScript',vn:'MainModule',props:{Name:{t:'s',v:'MainModule'},Source:{t:'p',v:src}},kids:[]};
     roots=[{cls:'ScreenGui',vn:'LuaGui',props:{Name:{t:'s',v:'LuaGui'}},kids:[script]}];
-    warn.push('No static UI objects detected: the pasted code was preserved as a LocalScript');
+    warn.push('No static UI objects detected: the original code was preserved in a ModuleScript and will not run automatically.');
   }
   const loose=roots.filter(n=>n.cls!=='ScreenGui');
   if(loose.length){
     roots=roots.filter(n=>n.cls==='ScreenGui');
     roots.push({cls:'ScreenGui',vn:'LuaGui',props:{Name:{t:'s',v:'LuaGui'}},kids:loose});
     warn.push('Objects without a ScreenGui: an automatic ScreenGui was created');
-  }
-  // Preserve runtime callbacks and other non-visual logic that the static
-  // UI parser cannot rebuild as individual Roblox instances. Keep it in a
-  // ModuleScript so importing the model never executes the original source.
-  const hasRuntimeLogic=/(?:\.Connect\s*\(|\bfunction\b|\btask\.(?:wait|spawn|delay)\b|\b(?:MouseButton1Click|MouseButton2Click|Activated|InputBegan|InputEnded|Touched)\s*[:=])/.test(src);
-  if(hasRuntimeLogic&&src.trim()){
-    const hasExactSource=(function scan(n){return (['LocalScript','Script','ModuleScript'].includes(n.cls)&&n.props.Source&&n.props.Source.v===src)||n.kids.some(scan)})(roots[0]||{kids:[]});
-    if(!hasExactSource){
-      const target=roots.find(r=>r.cls==='ScreenGui')||roots[0];
-      if(target){
-        target.kids.push({cls:'ModuleScript',vn:'Lua2GuiPreservedLogic',props:{Name:{t:'s',v:'Lua2GuiPreservedLogic'},Source:{t:'p',v:src}},kids:[]});
-        warn.push('Runtime logic preserved in a ModuleScript named Lua2GuiPreservedLogic. It is not auto-run; connect or move its code to the appropriate scripts in Roblox Studio.');
-      }
-    }
   }
   return{roots,warn};
 }
@@ -240,7 +226,7 @@ function ser(n){
 }
 function toXML(roots){
   rid=0;
-  return'<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">\n'+roots.map(ser).join('\n')+'\n</roblox>';
+  return'<?xml version="1.0" encoding="utf-8"?>\n<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">\n'+roots.map(ser).join('\n')+'\n</roblox>';
 }
 
 /* ---------- preview ---------- */
@@ -332,8 +318,8 @@ function run(){
   const{roots,warn}=build($('src').value);
   const source=$('src').value;
   if($('includeRuntime').checked&&source.trim()&&roots.length){
-    const hasSource=roots.some(function scan(n){return ((n.cls==='LocalScript'||n.cls==='Script'||n.cls==='ModuleScript')&&n.props.Source)||n.kids.some(scan)});
-    if(!hasSource){const target=roots.find(r=>r.cls==='ScreenGui')||roots[0];target.kids.push({cls:'LocalScript',vn:'Lua2GuiSource',props:{Name:{t:'s',v:'Lua2GuiSource'},Source:{t:'p',v:source}},kids:[]});warn.push('Original source added as a LocalScript. It may execute when placed in a runnable Roblox location.');}
+    const hasExactSource=roots.some(function scan(n){return ((n.cls==='LocalScript'||n.cls==='Script'||n.cls==='ModuleScript')&&n.props.Source&&n.props.Source.v===source)||n.kids.some(scan)});
+    if(!hasExactSource){const target=roots.find(r=>r.cls==='ScreenGui')||roots[0];target.kids.push({cls:'ModuleScript',vn:'Lua2GuiOriginalSource',props:{Name:{t:'s',v:'Lua2GuiOriginalSource'},Source:{t:'p',v:source}},kids:[]});warn.push('Original source preserved in a ModuleScript. It will not execute automatically; review and place code in the appropriate script in Roblox Studio.');}
   }
   const st=$('stage');st.innerHTML='';previewNodeId=0;previewNodes=[];
   if(!roots.length){
@@ -370,6 +356,24 @@ function zip(name,text){
   const end=[80,75,5,6,...u16(0),...u16(0),...u16(1),...u16(1),...u32(cd.length),...u32(lh.length+L),...u16(0)];
   return new Blob([new Uint8Array(lh),d,new Uint8Array(cd),new Uint8Array(end)]);
 }
+function validateRBXMX(xml){
+  if(typeof DOMParser==='undefined')return {ok:true,reason:''};
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror'))return {ok:false,reason:'The generated XML is malformed. Export was stopped.'};
+  const root=doc.documentElement;
+  if(!root||root.tagName!=='roblox'||root.getAttribute('version')!=='4')return {ok:false,reason:'The generated file is missing the Roblox model header.'};
+  const items=[...root.getElementsByTagName('Item')];
+  if(!items.length)return {ok:false,reason:'The model contains no Roblox objects.'};
+  const refs=new Set();
+  for(const item of items){
+    if(!item.getAttribute('class')||!item.getAttribute('referent'))return {ok:false,reason:'An exported object is missing its class or referent.'};
+    const ref=item.getAttribute('referent');
+    if(refs.has(ref))return {ok:false,reason:'Duplicate object reference found. Export was stopped.'};
+    refs.add(ref);
+    if(![...item.children].some(child=>child.tagName==='Properties'))return {ok:false,reason:'An exported object is missing its Properties section.'};
+  }
+  return {ok:true,reason:''};
+}
 function saveBlob(filename, blob){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -378,6 +382,8 @@ function saveBlob(filename, blob){
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 async function dl(kind){
+  const check=validateRBXMX(XML);
+  if(kind!=='lua'&&!check.ok){msg(check.reason);return;}
   const nm=($('fname').value.trim().replace(/[^\w\-]+/g,'_')||'LuaGui');
   try{
     if(kind==='zip') saveBlob(nm+'.zip',zip(nm+'.rbxmx',XML));
@@ -435,8 +441,8 @@ $('dzip').onclick=()=>dl('zip');
 $('dtxt').onclick=()=>dl('rbxmx');
 $('dlua').onclick=()=>dl('lua');
 $('cp').onclick=()=>{
-  const ok=()=>msg('XML copied! Paste it into a file ending in .rbxmx.');
-  const fb=()=>{$('out').select();let r=false;try{r=document.execCommand('copy')}catch(e){}msg(r?'XML copied! Save it as a .rbxmx file.':'Select the text box and copy the XML manually.')};
+  const ok=()=>msg('RBXMX model XML copied. Save it with the .rbxmx extension, then import it into Roblox Studio.');
+  const fb=()=>{$('out').select();let r=false;try{r=document.execCommand('copy')}catch(e){}msg(r?'RBXMX model XML copied. Save it with the .rbxmx extension.':'Select the text box and copy the XML manually.')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(XML).then(ok,fb);else fb();
 };
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('src').value=await f.text();run()}};
