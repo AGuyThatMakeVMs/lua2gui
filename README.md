@@ -50,8 +50,8 @@ Suggestions and support: https://discord.gg/hVEvfsyXZ5
 - `sitemap-libraries.xml` — UI component library landing page.
 - `sitemap-blog.xml` — original educational article.
 - `sitemap.html` — human-readable page directory (not the XML file submitted to Search Console).
-- `robots.txt` — references the sitemap index.
+- `robots.txt` — references the sitemap index.\n- `_headers` — serves every XML sitemap with an explicit XML content type and short cache lifetime.
 
 SEO landing pages live in `tools/`, `library/`, `guide/`, and `blog/`. Each has a unique title, description, canonical URL, and useful page content. Keep the XML sitemaps limited to real, canonical, indexable URLs; anchor fragments and duplicate category maps are intentionally excluded.
 
-Submit `https://lua2gui.pages.dev/sitemap.xml` in Google Search Console. Sitemap submission is a discovery hint and does not guarantee indexing.
+Submit `https://lua2gui.pages.dev/sitemap.xml` in Google Search Console. Sitemap submission is a discovery hint and does not guarantee indexing.\n\nThe homepage links directly to every SEO landing page so visitors and crawlers can discover them through standard HTML links. GitHub Actions validates sitemap XML, canonical URL hosts, robots.txt, and essential page metadata (title, description, canonical URL, one H1, and no `noindex` directive).

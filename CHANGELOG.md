@@ -6,6 +6,29 @@ All notable Lua2Gui updates are documented here, newest first.
 
 - Future updates will be recorded here before or alongside implementation.
 
+## [2026-12-05] Crawlability and SEO validation improvements
+
+### Added
+- Added a clear primary H1 to the homepage so its main topic is explicit in the document structure.
+- Added a crawlable homepage section linking directly to the converter guide, RBXMX export guide, quick-start guide, component library, and educational article.
+- Added explicit XML content-type, cache, and nosniff headers for every published sitemap file.
+- Expanded GitHub Actions to parse every XML sitemap, validate sitemap-index membership and canonical URL hosts, verify robots.txt, and check essential metadata on all indexable landing pages.
+
+### Improved
+- Made sitemap delivery headers consistent across the sitemap index and all child sitemaps.
+- Added automated checks for page titles, descriptions, canonical URLs, a single H1, and accidental noindex directives.
+
+### Files changed
+- Updated `index.html`, `_headers`, `.github/workflows/validate.yml`, `README.md`, and `CHANGELOG.md`.
+
+### Test results
+- Automated validation is configured to run in GitHub Actions; results are pending after push.
+- Public Googlebot fetch and Search Console processing cannot be confirmed from repository checks alone.
+
+### Known issues
+- Search Console may continue to show a pending or generic fetch status until Google processes the sitemap.
+- Sitemap submission does not guarantee crawling or indexing.
+
 ## [2026-12-05] SEO pages and sitemap index
 
 ### Added
