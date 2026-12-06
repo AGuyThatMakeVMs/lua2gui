@@ -1,6 +1,6 @@
 # Lua 2 Gui
 
-A free browser-based Roblox UI converter. Paste or open supported Lua/Luau UI code, inspect a static preview, and export an editable `.rbxmx` model.
+A free browser-based Roblox UI converter. Paste or open supported Lua/Luau UI code, inspect a static preview, preserve the original source safely in a ModuleScript, and export an editable `.rbxmx` model. RBXMX is Roblox's XML-based model format.
 
 ## Project structure
 
@@ -35,7 +35,7 @@ Open `index.html` in a modern browser or serve this folder with any static HTTP 
 
 ## Important limitations
 
-The preview is a static representation of supported Roblox GUI declarations. It does not execute Luau, Roblox services, callbacks, or game runtime behavior. Original source can be included in an export, so review scripts in Roblox Studio before running them.
+The preview is a static representation of supported Roblox GUI declarations. It does not execute Luau, Roblox services, callbacks, or game runtime behavior. Original source is preserved by default as a non-running ModuleScript. Move code into a LocalScript or Script only after reviewing it and deciding where it should run.
 
 ## Community
 
